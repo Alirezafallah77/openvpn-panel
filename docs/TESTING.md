@@ -382,3 +382,16 @@ capture, private admin rendering, public exclusion and existing dual-transport,
 quota, renewal, backup/restore and fail-closed regressions. The earlier SSL-stage
 failure did not recur. No production VPS inspection or browser visual audit is
 claimed by these checks.
+
+### UTC and Tehran side-by-side display
+
+Local suite: **142 Python and 16 Node tests passing**. The presentation filter
+renders two escaped, bidi-isolated lines for the same instant, preserving UTC
+and adding IANA Asia/Tehran time with its actual UTC offset. Both lines respect
+the selected Jalali/Gregorian calendar. Unit tests cover Gregorian midnight,
+Jalali new-year rollover, historic summer DST (+04:30), modern summer (+03:30),
+missing timestamps and English labels. Existing calendar-edit route tests now
+also assert Tehran display while continuing to verify unchanged first activation,
+expiry arithmetic and UTC date-input behavior. No timezone is applied to storage,
+limits, scheduling, filenames or system-clock configuration. tzdata is explicitly
+installed on fresh installs and checked before upgrade downtime.

@@ -52,3 +52,6 @@ html[data-theme=dark] .admin-panel .user-table .user-row-blocked,html[data-theme
 @media(max-width:700px){.admin-panel .user-table .user-name{font-size:21px}.admin-panel .user-table td:first-child{min-width:0}.admin-panel .user-table td:first-child:before{display:none}.admin-panel .user-table .user-management{border-top:1px solid var(--border);margin-top:10px;padding-top:14px}}
 
 .user-identity{display:flex;align-items:center;justify-content:space-between;gap:10px}.user-identity .user-name{white-space:normal;max-inline-size:26ch;overflow-wrap:anywhere}.user-identity .online-indicator{flex-shrink:0}
+
+/* Both time zones describe one instant, independently bidi-isolated. */
+.timestamp-pair{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;vertical-align:top;max-width:100%;font-variant-numeric:tabular-nums}.timestamp-line{white-space:normal;overflow-wrap:anywhere}.timestamp-tehran{font-size:.95em}

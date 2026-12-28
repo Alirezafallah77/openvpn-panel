@@ -65,7 +65,7 @@ fi
 trap 'if [[ $CADDY_NEW == 1 ]]; then systemctl unmask --runtime caddy.service >/dev/null 2>&1 || true; fi' EXIT
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-PACKAGES=(python3 python3-venv openvpn openssl iptables sudo ca-certificates caddy)
+PACKAGES=(tzdata python3 python3-venv openvpn openssl iptables sudo ca-certificates caddy)
 apt-get install -y "${PACKAGES[@]}"
 getent passwd openvpn-panel >/dev/null || useradd --system --home-dir /var/lib/openvpn-panel --shell /usr/sbin/nologin openvpn-panel
 install -d -o root -g root -m 0755 /opt/openvpn-panel

@@ -19,7 +19,7 @@ from vpn.maintenance import FILENAME
 from metrics import host_metrics, online_users, connection_transports, user_connections
 from panel_web import AdminMount, admin_path, public_port, url_for
 from flask import g
-from i18n import LocalizedLoader, translate, format_date, parse_date, date_input
+from i18n import LocalizedLoader, translate, format_date_pair, parse_date, date_input
 
 
 def create_app(config=None):
@@ -557,7 +557,7 @@ def create_app(config=None):
 
     @app.template_filter('utc')
     def utc(value):
-        return format_date(value)
+        return format_date_pair(value)
 
     @app.template_filter('gib')
     def gib(value):

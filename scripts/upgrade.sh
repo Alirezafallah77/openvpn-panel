@@ -20,6 +20,11 @@ if ! command -v caddy >/dev/null; then
   apt-get update
   apt-get install -y caddy
 fi
+# IANA rules are required for accurate Tehran display, including historic DST.
+if [[ ! -r /usr/share/zoneinfo/Asia/Tehran ]]; then
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y tzdata
+fi
 # Dependency installation before downtime; versions of existing libraries stay pinned.
 /opt/openvpn-panel/.venv/bin/pip install -r "$SOURCE/requirements.txt"
 chmod -R a+rX /opt/openvpn-panel/.venv

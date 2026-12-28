@@ -9,7 +9,7 @@
 <label>Chat ID مقصد<input name="chat_id" value="{{ settings.chat_id }}" maxlength="65" dir="ltr" placeholder="-1001234567890"></label>
 <label>رمز فعلی مدیر برای تأیید تغییرات<input type="password" name="password" autocomplete="current-password" required></label><button>ذخیرهٔ تنظیمات</button></form>
 <p>{{ 'برای بکاپ دستی نیازی به تنظیم تلگرام یا رمز فایل نیست. برای ارسال خودکار، به ربات پیام /start بدهید و توکن، Chat ID و فاصله را تنظیم کنید. نگهداری محلی: ۲۰ فایل اخیر؛ فایل‌های تلگرام خودکار حذف نمی‌شوند. حداکثر حجم فایل: ۴۵ MiB.' if language=='fa' else 'Manual backups need neither Telegram nor a file password. For automatic delivery, send /start to your bot and configure its token, Chat ID and interval. The latest 20 files are retained locally; Telegram files are not automatically deleted. Maximum file size: 45 MiB.' }}</p></section>
-<section><h2>وضعیت آخرین اجرا</h2><dl><dt>آخرین تلاش (UTC)</dt><dd>{{ settings.state.get('last_attempt')|utc }}</dd><dt>آخرین بکاپ محلی (UTC)</dt><dd>{{ settings.state.get('last_backup')|utc }}</dd><dt>آخرین ارسال موفق تلگرام (UTC)</dt><dd>{{ settings.state.get('last_sent')|utc }}</dd></dl>
+<section><h2>وضعیت آخرین اجرا</h2><dl><dt>آخرین تلاش (UTC / Tehran)</dt><dd>{{ settings.state.get('last_attempt')|utc }}</dd><dt>آخرین بکاپ محلی (UTC / Tehran)</dt><dd>{{ settings.state.get('last_backup')|utc }}</dd><dt>آخرین ارسال موفق تلگرام (UTC / Tehran)</dt><dd>{{ settings.state.get('last_sent')|utc }}</dd></dl>
 {% set telegram_messages = {
 'not_configured': ('توکن ربات و Chat ID را تنظیم و ذخیره کنید.' if language=='fa' else 'Configure and save the bot token and Chat ID.'),
 'invalid_token': ('توکن ربات معتبر نیست؛ توکن ذخیره‌شده را بررسی کنید.' if language=='fa' else 'The bot token is invalid. Check the saved token.'),

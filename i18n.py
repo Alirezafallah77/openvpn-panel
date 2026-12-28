@@ -4,6 +4,8 @@ Translation happens on template source (never rendered user content). Catalog ke
 are the original Persian phrases, allowing a Persian-first UI without opaque IDs.
 """
 from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
+from markupsafe import Markup
 import json
 from pathlib import Path
 import re
@@ -44,6 +46,24 @@ def format_date(value, calendar=None):
     if calendar == 'jalali':
         return jdatetime.datetime.fromgregorian(datetime=dt).strftime('%Y-%m-%d %H:%M:%S')+' UTC (Jalali)'
     return dt.strftime('%Y-%m-%d %H:%M:%S UTC')
+
+
+def format_date_pair(value, calendar=None):
+    """Presentation only: show the same instant in UTC and IANA Tehran time.
+
+    Do not use this for form values, date arithmetic or persisted timestamps.
+    Explicit bidi isolation keeps each date readable in Persian paragraphs.
+    """
+    if not value: return format_date(value,calendar)
+    calendar=calendar or (g.get('calendar','gregorian') if has_request_context() else 'gregorian')
+    local=datetime.fromtimestamp(value,timezone.utc).astimezone(ZoneInfo('Asia/Tehran'))
+    display=jdatetime.datetime.fromgregorian(datetime=local) if calendar=='jalali' else local
+    offset=local.strftime('%z')
+    offset=offset[:3]+':'+offset[3:5]+(':'+offset[5:] if len(offset)>5 else '')
+    label='Tehran' if has_request_context() and g.get('language')=='en' else 'تهران'
+    local_text=display.strftime('%Y-%m-%d %H:%M:%S')+' '+label+' (UTC'+offset+')'
+    if calendar=='jalali': local_text+=' (Jalali)'
+    return Markup('<span class="timestamp-pair"><bdi class="timestamp-line">{}</bdi><bdi class="timestamp-line timestamp-tehran">{}</bdi></span>').format(format_date(value,calendar),local_text)
 
 
 def parse_date(value, calendar):
