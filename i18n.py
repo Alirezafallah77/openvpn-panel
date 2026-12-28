@@ -63,7 +63,7 @@ def format_date_pair(value, calendar=None):
     label='Tehran' if has_request_context() and g.get('language')=='en' else 'تهران'
     local_text=display.strftime('%Y-%m-%d %H:%M:%S')+' '+label+' (UTC'+offset+')'
     if calendar=='jalali': local_text+=' (Jalali)'
-    return Markup('<span class="timestamp-pair"><bdi class="timestamp-line">{}</bdi><bdi class="timestamp-line timestamp-tehran">{}</bdi></span>').format(format_date(value,calendar),local_text)
+    return Markup('<span class="timestamp-pair"><bdi dir="ltr" class="timestamp-line">{}</bdi><bdi dir="ltr" class="timestamp-line timestamp-tehran">{}</bdi></span>').format(format_date(value,calendar),local_text)
 
 
 def parse_date(value, calendar):

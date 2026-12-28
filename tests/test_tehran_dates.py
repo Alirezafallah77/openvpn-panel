@@ -35,5 +35,5 @@ class TehranDisplayTests(unittest.TestCase):
             result=str(format_date_pair(ts('2024-03-20T10:20:30')))
             self.assertIn('Tehran',result)
             self.assertIn('1403-01-01 13:50:30',result)
-            self.assertEqual(result.count('<bdi '),2)
+            self.assertEqual(result.count('<bdi dir="ltr"'),2)
             self.assertNotIn('&lt;bdi',result)
