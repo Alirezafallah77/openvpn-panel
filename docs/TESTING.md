@@ -371,3 +371,14 @@ full VPN regressions. The SSH job failed earlier in its pre-existing SSL rollbac
 scenario: Caddy startup returned caddy_start rather than the test's expected
 tls_certificate stage. No new connection-detail assertion failed there (it did
 not reach that stage). Do not describe that first matrix as fully green.
+
+Final functional commit `2d4d501`: unit workflow
+[52251185795](https://github.com/Alirezafallah77/openvpn-panel/actions/runs/52251185795)
+passed on Python 3.12/3.13 (138 Python tests, 16 Node tests). Full Ubuntu 24.04
+workflow
+[52251185780](https://github.com/Alirezafallah77/openvpn-panel/actions/runs/52251185780)
+passed SSH, HTTPS and legacy-upgrade modes, including actual admitted source-IP
+capture, private admin rendering, public exclusion and existing dual-transport,
+quota, renewal, backup/restore and fail-closed regressions. The earlier SSL-stage
+failure did not recur. No production VPS inspection or browser visual audit is
+claimed by these checks.
