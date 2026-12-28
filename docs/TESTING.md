@@ -364,3 +364,10 @@ IPv6, same-address dual transport, unknown client OS, cleanup, staleness,
 authorization and preventing cross-user/public disclosure. Integration verifies
 actual source-IP capture and admin-only rendering while retaining the existing
 real dual-transport, quota, renewal, revocation, restore and fail-closed checks.
+
+First functional run `22cdfb9`: unit workflow 52250451894 passed; HTTPS and upgrade
+jobs in real workflow 52250451851 passed, including source-IP metadata and the
+full VPN regressions. The SSH job failed earlier in its pre-existing SSL rollback
+scenario: Caddy startup returned caddy_start rather than the test's expected
+tls_certificate stage. No new connection-detail assertion failed there (it did
+not reach that stage). Do not describe that first matrix as fully green.

@@ -441,7 +441,7 @@ class Quotas:
                 if not 1<=port<=65535: continue
             except (ValueError,TypeError): continue
             details.append(dict(name=name,ip=ip,port=port,transport='tcp' if tcp else None,
-                                platform=row['platform'],connected_at=row['started_at']))
+                                platform=row['platform'] if row['platform'] in ('android','ios','windows','macos','linux','freebsd') else None,connected_at=row['started_at']))
         return details
 
     def session_registered(self, name, address):

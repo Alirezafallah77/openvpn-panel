@@ -88,6 +88,6 @@ def user_connections(path,name,now=None):
             if platform not in ('android','ios','windows','macos','linux','freebsd'): platform=None
             at=item.get('connected_at')
             result.append(dict(ip=ip,port=port,transport=transport,platform=platform,
-                               connected_at=at if type(at) is int and at>0 else None))
+                               connected_at=at if type(at) is int and 0<at<=253402300799 else None))
         return dict(updated_at=data['updated_at'],connections=result)
     except (OSError,ValueError,KeyError,TypeError): return None
