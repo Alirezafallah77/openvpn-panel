@@ -16,7 +16,7 @@ from werkzeug.security import check_password_hash
 from quota import Quotas, TokenStorageError
 from vpn.client import request_profile, maintenance_request, upload_restore
 from vpn.maintenance import FILENAME
-from metrics import host_metrics, online_users, connection_transports
+from metrics import host_metrics, online_users, connection_transports, user_connections
 from panel_web import AdminMount, admin_path, public_port, url_for
 from flask import g
 from i18n import LocalizedLoader, translate, format_date, parse_date, date_input
@@ -191,6 +191,14 @@ def create_app(config=None):
                                filtered_total=total, range_start=start+1 if total else 0,
                                range_end=min(start+per_page,total),
                                stats=result['stats'], metrics=host_metrics(), online=online)
+
+    @app.get('/users/<name>/connections')
+    @admin
+    def connections(name):
+        try: state=quotas.status(name)
+        except KeyError: abort(404)
+        return render_template('user_connections.html',user=state,
+            observation=user_connections(app.config['ONLINE_SNAPSHOT'],name),**list_context())
 
     @app.get('/api/metrics')
     @admin

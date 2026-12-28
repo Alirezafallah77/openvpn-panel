@@ -170,6 +170,14 @@ def main():
             data = json.loads(Path('/var/lib/openvpn-panel-status/online.json').read_text())
             return 'e2e' in data['users']
         wait_for(observed_online, 'online snapshot reflects real connected user')
+        def private_connection_observed():
+            state=json.loads(Path('/var/lib/openvpn-panel-status/online.json').read_text())
+            return any(c.get('name')=='e2e' and c.get('ip')=='192.0.2.2' for c in state.get('connections',[]))
+        wait_for(private_connection_observed,'collector exposes admitted source IP without destination traffic')
+        connection_page=opener.open(BASE+'/users/e2e/connections').read()
+        assert b'192.0.2.2' in connection_page
+        assert b'192.0.2.2' not in opener.open(BASE+'/s/'+token).read()
+        print('PASS: private source-IP connection details render only in admin view',flush=True)
         dashboard = opener.open(BASE + '/?q=e2e').read()
         for label in (b'CPU USAGE',b'RAM USAGE',b'SWAP USAGE',b'DISK USAGE',b'Total Users',b'Online'):
             assert label in dashboard

@@ -341,3 +341,26 @@ fixed commit's real matrix (43192817945) also passed. No live production VPS or
 browser visual audit is claimed. Download names distinguish -udp and -tcp;
 public transport selection remains bearer-scoped, POST+CSRF protected and
 allowlisted. Device-guide tests cover manual override and iPad/iPhone detection.
+
+### Scan-friendly users and private live connection details
+
+Local suite: **138 Python tests and 16 Node tests**. Usernames are emphasized,
+active row surfaces are unchanged and blocked rows use soft red plus a text
+reason instead of a redundant quota-status column. The online marker is an
+accessible 44px link with a slow green pulse, reduced-motion override and the
+existing progressive modal/full-page fallback. Five-column empty-state layout
+and authenticated private detail rendering are regression-tested.
+
+Connection metadata is limited to admitted, currently allowed snapshot
+transports: source IP/port, UDP/TCP, start time and optional allowlisted
+client-reported OS. Source addresses are validated, secondary TCP namespacing is
+preserved and unregistered/closed connections are excluded. Raw peer_info,
+hardware model guesses, destinations, message content and app-usage inference
+are not collected. OS metadata is removed on VPN disconnect/reset/reconciliation.
+Freshness remains 15 seconds; unavailable/legacy details are not claimed offline.
+The admin-only GET view is no-store and scoped to one user; public subscription
+pages never receive connection details. Tests cover malformed/unknown metadata,
+IPv6, same-address dual transport, unknown client OS, cleanup, staleness,
+authorization and preventing cross-user/public disclosure. Integration verifies
+actual source-IP capture and admin-only rendering while retaining the existing
+real dual-transport, quota, renewal, revocation, restore and fail-closed checks.

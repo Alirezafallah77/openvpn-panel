@@ -67,3 +67,27 @@ def connection_transports(path,now=None):
             return ['udp','tcp']
     except (OSError,ValueError,KeyError,TypeError): pass
     return []
+
+
+def user_connections(path,name,now=None):
+    """Read fresh, allowlisted connection metadata for an admin-only view."""
+    import ipaddress
+    now=time.time() if now is None else now
+    try:
+        data=json.loads(Path(path).read_text())
+        if not 0<=now-data['updated_at']<=15 or not isinstance(data.get('connections'),list): return None
+        result=[]
+        for item in data['connections']:
+            if not isinstance(item,dict) or item.get('name')!=name: continue
+            ip=str(ipaddress.ip_address(item['ip']))
+            port=item['port']
+            if type(port) is not int or not 1<=port<=65535: continue
+            transport=item.get('transport')
+            if transport not in ('udp','tcp'): continue
+            platform=item.get('platform')
+            if platform not in ('android','ios','windows','macos','linux','freebsd'): platform=None
+            at=item.get('connected_at')
+            result.append(dict(ip=ip,port=port,transport=transport,platform=platform,
+                               connected_at=at if type(at) is int and at>0 else None))
+        return dict(updated_at=data['updated_at'],connections=result)
+    except (OSError,ValueError,KeyError,TypeError): return None

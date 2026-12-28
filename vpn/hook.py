@@ -20,6 +20,18 @@ def address(env):
     return 'tcp@'+peer if env.get('PANEL_TRANSPORT')=='tcp' else peer
 
 
+def client_platform(env):
+    """Optional self-reported OS; retain neither peer_info nor hardware guesses."""
+    value=env.get('IV_PLAT','')
+    if not value:
+        for line in env.get('peer_info','')[:8192].splitlines():
+            if line.startswith('IV_PLAT='):
+                value=line[8:]
+                break
+    return {'android':'android','ios':'ios','win':'windows','windows':'windows',
+            'mac':'macos','osx':'macos','macos':'macos','linux':'linux','freebsd':'freebsd'}.get(value.lower())
+
+
 def run(action, env, quotas, heartbeat=HEARTBEAT):
     if action == 'reset':
         quotas.reset_sessions()
@@ -36,7 +48,7 @@ def run(action, env, quotas, heartbeat=HEARTBEAT):
                 raise
             if not 0 <= age <= 15:
                 raise PermissionError('accounting_unavailable')
-            quotas.vpn_connect(name, peer, serial=env.get('tls_serial_hex_0'))
+            quotas.vpn_connect(name, peer, serial=env.get('tls_serial_hex_0'),platform=client_platform(env))
         except PermissionError as error:
             code=str(error)
             quotas.record_auth(name,code if code in {'disabled','expired','volume_exhausted','connection_limit','old_certificate','credential_rotating','accounting_unavailable'} else 'internal_error')

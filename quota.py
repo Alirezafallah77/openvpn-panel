@@ -88,6 +88,8 @@ class Quotas:
             session_columns={row[1] for row in db.execute('PRAGMA table_info(sessions)')}
             if 'started_at' not in session_columns:
                 db.execute('ALTER TABLE sessions ADD COLUMN started_at INTEGER NOT NULL DEFAULT 0')
+            if 'platform' not in session_columns:
+                db.execute('ALTER TABLE sessions ADD COLUMN platform TEXT')
             db.execute('CREATE INDEX IF NOT EXISTS sessions_active_user ON sessions(user_id) WHERE closed=0')
             if 'deleted' not in columns:
                 db.execute('ALTER TABLE users ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0 CHECK(deleted IN (0,1))')
@@ -158,7 +160,7 @@ class Quotas:
                 serial='pending'
                 archived='deleted_'+str(previous['id'])+'_'+secrets.token_hex(8)
                 db.execute('UPDATE users SET name=?,original_name=? WHERE id=?',(archived,name,previous['id']))
-                db.execute('UPDATE sessions SET closed=1 WHERE user_id=?',(previous['id'],))
+                db.execute('UPDATE sessions SET closed=1,platform=NULL WHERE user_id=?',(previous['id'],))
             db.execute('INSERT INTO users(name,token_hash,limit_bytes,days,encrypted_token,max_connections,cert_serial) VALUES(?,?,?,?,?,?,?)',
                        (name, digest, limit_bytes, days, encrypted, max_connections, serial))
         return token
@@ -346,9 +348,9 @@ class Quotas:
     def reset_sessions(self):
         """Only run before starting a new OpenVPN process (old counters are gone)."""
         with self._db() as db:
-            db.execute('UPDATE sessions SET closed=1 WHERE closed=0')
+            db.execute('UPDATE sessions SET closed=1,platform=NULL WHERE closed=0')
 
-    def vpn_connect(self, name: str, address: str, now=None, *, serial=None):
+    def vpn_connect(self, name: str, address: str, now=None, *, serial=None, platform=None):
         """Atomically reserve one of the configured simultaneous connection slots."""
         now = self._time(now)
         with self._db() as db:
@@ -367,7 +369,7 @@ class Quotas:
             # Reusing a UDP source address after a disconnect must not reuse counters.
             sid = name + '|' + address
             db.execute('DELETE FROM sessions WHERE id=? AND closed=1', (sid,))
-            db.execute('INSERT INTO sessions(id,user_id,started_at) VALUES(?,?,?)', (sid, row['id'],now))
+            db.execute('INSERT INTO sessions(id,user_id,started_at,platform) VALUES(?,?,?,?)', (sid, row['id'],now,platform if platform in ('android','ios','windows','macos','linux','freebsd') else None))
             # client-connect runs after certificate authentication, before tunnel admission.
             db.execute("UPDATE users SET first_connected=COALESCE(first_connected, ?),last_auth_code='accepted',last_auth_at=? WHERE id=?",
                        (now,now,row['id']))
@@ -390,7 +392,7 @@ class Quotas:
             rx, tx = max(rx, s['rx']), max(tx, s['tx'])
             delta = rx - s['rx'] + tx - s['tx']
             db.execute('UPDATE users SET used_bytes=used_bytes+? WHERE id=?', (delta, row['id']))
-            db.execute('UPDATE sessions SET rx=?,tx=?,closed=? WHERE id=?', (rx, tx, int(final), sid))
+            db.execute('UPDATE sessions SET rx=?,tx=?,closed=?,platform=CASE WHEN ? THEN NULL ELSE platform END WHERE id=?', (rx, tx, int(final),final,sid))
         state=self._status(self._row(db, name), self._time(now))
         return replace(state,allowed=False,reason='session_closed') if s['closed'] and not final else state
 
@@ -418,6 +420,30 @@ class Quotas:
             latest={name:self._status(self._row(db,name),now) for name in {s.name for s in states if s is not None}}
             return [None if s is None else s if s.reason=='session_closed' else latest[s.name] for s in states]
 
+    def connection_details(self,snapshot):
+        """Current admitted transports only; never browsing/destination data."""
+        import ipaddress
+        with self._db() as db:
+            rows={row['sid']:row for row in db.execute(
+                'SELECT u.name,u.enabled,u.deleted,u.limit_bytes,u.used_bytes,u.first_connected,u.days,u.valid_from,u.max_connections,u.last_auth_code,u.last_auth_at,s.id sid,s.platform,s.started_at FROM sessions s JOIN users u ON s.user_id=u.id WHERE s.closed=0 AND u.deleted=0')}
+        details=[]
+        now=self._time(None)
+        for entry in snapshot:
+            name,address=entry[:2]
+            row=rows.get(name+'|'+address)
+            if row is None or row['name']!=name or not self._status(row,now).allowed: continue
+            tcp=address.startswith('tcp@')
+            peer=address[4:] if tcp else address
+            try:
+                host,port=peer.rsplit(':',1)
+                ip=str(ipaddress.ip_address(host.strip('[]')))
+                port=int(port)
+                if not 1<=port<=65535: continue
+            except (ValueError,TypeError): continue
+            details.append(dict(name=name,ip=ip,port=port,transport='tcp' if tcp else None,
+                                platform=row['platform'],connected_at=row['started_at']))
+        return details
+
     def session_registered(self, name, address):
         with self._db() as db:
             return db.execute('SELECT 1 FROM sessions s JOIN users u ON s.user_id=u.id WHERE u.name=? AND s.id=? AND s.closed=0',
@@ -430,7 +456,7 @@ class Quotas:
         with self._db() as db:
             db.execute('BEGIN IMMEDIATE')
             for row in db.execute('SELECT id FROM sessions WHERE closed=0 AND started_at<=?',(now-30,)).fetchall():
-                if row['id'] not in live: db.execute('UPDATE sessions SET closed=1 WHERE id=?',(row['id'],))
+                if row['id'] not in live: db.execute('UPDATE sessions SET closed=1,platform=NULL WHERE id=?',(row['id'],))
 
     def record_auth(self,name,code,now=None):
         allowed={'accepted','disabled','expired','volume_exhausted','connection_limit','old_certificate',

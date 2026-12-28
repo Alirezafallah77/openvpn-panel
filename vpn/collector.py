@@ -99,7 +99,7 @@ class Management:
         self.sock.close()
 
 
-def enforce(quotas, management):
+def enforce(quotas, management, *, with_details=False):
     online = []
     snapshot=management.status()
     quotas.reconcile_sessions([(entry[0],entry[1]) for entry in snapshot])
@@ -118,7 +118,7 @@ def enforce(quotas, management):
             disconnect()
         else:
             online.append(name)
-    return online
+    return (online,quotas.connection_details(snapshot)) if with_details else online
 
 
 class CombinedManagement:
@@ -180,7 +180,7 @@ def main():
         management=CombinedManagement(management,Management(TCP_SOCKET))
     try:
         while True:
-            online = enforce(quotas, management)
+            online,connections = enforce(quotas, management,with_details=True)
             # A second snapshot ensures the killed connection is absent before
             # admitting the replacement certificate with the same common name.
             pending = list(REVOCATIONS.glob('revoke-*'))
@@ -189,8 +189,11 @@ def main():
                 for marker in pending:
                     if marker.name[7:] not in live:
                         marker.unlink(missing_ok=True)
+            primary_protocol=json.loads(Path('/etc/openvpn-panel/vpn.json').read_text()).get('protocol','udp')
+            for connection in connections:
+                if connection['transport'] is None: connection['transport']='tcp' if primary_protocol=='tcp' else 'udp'
             temporary = SNAPSHOT.with_suffix('.new')
-            temporary.write_text(json.dumps(dict(updated_at=time.time(), users=online,transports=['udp','tcp'] if dual else [])))
+            temporary.write_text(json.dumps(dict(updated_at=time.time(), users=online,connections=connections,transports=['udp','tcp'] if dual else [])))
             temporary.chmod(0o640)
             temporary.replace(SNAPSHOT)
             Path(HEARTBEAT).touch(mode=0o600)

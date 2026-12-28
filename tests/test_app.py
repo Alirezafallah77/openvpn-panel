@@ -105,6 +105,33 @@ class WebTests(unittest.TestCase):
         self.assertEqual(self.post('/users', dict(name='bob', gib='1', days='1')).status_code, 302)
         self.assertEqual(len(self.q.list_users()), 1)
 
+    def test_connection_details_are_admin_only_private_and_not_in_subscription(self):
+        import json,time
+        snapshot=os.path.join(self.temp.name,'online.json')
+        self.app.config['ONLINE_SNAPSHOT']=snapshot
+        token=self.q.create_user('alice',1000,30)
+        self.q.create_user('bob',1000,30)
+        with open(snapshot,'w') as file:
+            json.dump(dict(updated_at=time.time(),users=['alice'],connections=[dict(name='alice',ip='192.0.2.15',port=1234,transport='tcp',platform='android',connected_at=int(time.time())),dict(name='bob',ip='192.0.2.99',port=9999,transport='udp',platform='ios')]),file)
+        self.assertEqual(self.client.get('/users/alice/connections').status_code,302)
+        self.assertNotIn(b'192.0.2.15',self.client.get('/s/'+token).data)
+        self.login()
+        response=self.client.get('/users/alice/connections')
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.headers['Cache-Control'],'no-store')
+        self.assertIn(b'192.0.2.15',response.data)
+        self.assertNotIn(b'192.0.2.99',response.data)
+        dashboard=self.client.get('/')
+        self.assertIn(b'online-indicator',dashboard.data)
+        self.assertIn(b'/users/alice/connections',dashboard.data)
+        self.q.set_enabled('alice',False)
+        dashboard=self.client.get('/')
+        self.assertIn(b'user-row-blocked',dashboard.data)
+        self.assertNotIn('وضعیت سهمیه'.encode(),dashboard.data)
+        self.assertIn(b'colspan="5"',self.client.get('/?q=absent').data)
+        self.q.delete_user('alice')
+        self.assertEqual(self.client.get('/users/alice/connections').status_code,404)
+
     def test_login_throttle(self):
         for _ in range(10):
             self.assertEqual(self.post('/login', dict(password='wrong')).status_code, 200)
