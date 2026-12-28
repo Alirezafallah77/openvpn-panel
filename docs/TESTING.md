@@ -395,3 +395,12 @@ also assert Tehran display while continuing to verify unchanged first activation
 expiry arithmetic and UTC date-input behavior. No timezone is applied to storage,
 limits, scheduling, filenames or system-clock configuration. tzdata is explicitly
 installed on fresh installs and checked before upgrade downtime.
+
+Verified functional commit `019a0ac`: unit workflow
+[52253876495](https://github.com/Alirezafallah77/openvpn-panel/actions/runs/52253876495)
+passed on Python 3.12/3.13 (142 Python and 16 Node tests). Ubuntu 24.04
+SSH/HTTPS/legacy-upgrade workflow
+[52253876624](https://github.com/Alirezafallah77/openvpn-panel/actions/runs/52253876624)
+passed all modes, preserving VPN, calendar/expiry edits, dual transport and
+backup/restore behavior with both time zones rendered. Date lines explicitly use
+LTR direction inside Persian layouts.
